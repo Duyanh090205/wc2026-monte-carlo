@@ -98,10 +98,15 @@ def _teams48():
     return [t for g in json.load(open(DATA / "wc2026_groups.json"))["groups"].values() for t in g]
 
 
+# Model lock: Elo is read as of the day before the first match, never "today", so a
+# refreshed Elo file cannot leak tournament results into a backfill of a past day.
+LOCK_DATE = pd.Timestamp("2026-06-10")
+
+
 def production_ratings() -> dict[str, float]:
     """ELO(eloratings) + MV blend alpha=0.5 + star X=15 — the locked production config."""
     teams48 = _teams48()
-    ratings, _ = load_ratings_for_source("eloratings", pd.Timestamp.now(), DATA, teams48)
+    ratings, _ = load_ratings_for_source("eloratings", LOCK_DATE, DATA, teams48)
     elo_sub = {t: ratings[t] for t in teams48 if t in ratings}
     blended, _ = blend_elo_with_mv(elo_sub, load_mv_table(), alpha=0.5)
     ratings.update(blended)

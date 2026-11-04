@@ -161,12 +161,16 @@ def test_check_3_hard_stops_when_host_match_misflagged(monkeypatch: pytest.Monke
 
 
 def test_audit_report_written_with_expected_sections(mc_simu_data_dir: Path,
-                                                      project_root: Path) -> None:
+                                                      monkeypatch: pytest.MonkeyPatch,
+                                                      tmp_path: Path) -> None:
     """After run_data_audit, audit_report.md has all expected section headers."""
     if not (mc_simu_data_dir / "results.csv").exists():
         pytest.skip("results.csv missing — run download_match_history.py")
+    # run_data_audit rebuilds the matches CSV and the report: keep both out of the tracked tree.
+    monkeypatch.setattr(data_audit, "FILTERED_CSV", tmp_path / "matches.csv")
+    monkeypatch.setattr(data_audit, "REPORT_PATH", tmp_path / "phase0_audit_report.md")
     data_audit.run_data_audit()
-    report = (project_root / "mc_simu" / "phase0_audit_report.md").read_text(encoding="utf-8")
+    report = (tmp_path / "phase0_audit_report.md").read_text(encoding="utf-8")
     assert "# MC Simu Phase 0 Audit Report" in report
     assert "## Preflight checks (§1.1)" in report
     assert "## Data quality checks (§1.3)" in report

@@ -49,7 +49,9 @@ PYTHONPATH=src python -m mc_simu.replay_wc_conditioned --year 2022 --plot   # ba
 ## Production model (locked)
 
 ELO (eloratings.net reconstruction, as-of) + squad market-value blend (alpha=0.5)
-+ star presence (X=15), Poisson grid D=1400, diagonal inflation 0.20
-(LOTO-CV validated over 12 tournaments). Static during a tournament — the daily
++ star presence (X=15), Poisson grid D=1400, diagonal inflation 0.20.
+D and the diagonal were chosen on four past tournaments and checked by
+leave-one-tournament-out CV over 11 (`src/mc_simu/loto_cv_d_diag.py`); alpha and X
+were set against Polymarket's pre-tournament champion prices. Static during a tournament — the daily
 rerun re-conditions on locked results only, never re-fits. See
 [`mc_simu/MODEL_SPEC.md`](mc_simu/MODEL_SPEC.md) and [`mc_simu/audits/`](mc_simu/audits/).
